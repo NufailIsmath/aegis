@@ -1,0 +1,14 @@
+{
+  "name": "@org/workspace-ui",
+  "version": "0.0.1",
+  "private": true,
+  "dependencies": {
+    "next": "~16.1.6",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "graphology": "^0.26.0",
+    "graphology-layout-forceatlas2": "^0.10.1",
+    "sigma": "^3.0.3",
+    "socket.io-client": "^4.8.3"
+  }
+}

@@ -48,3 +48,11 @@ Thumbs.db
 .nx/polygraph
 .nx/self-healing
 .nx/migrate-runs
+test-output
+
+# Next.js
+.next
+out
+
+# dev-server logs and tracked PIDs from scripts/start-all.ps1
+/logs

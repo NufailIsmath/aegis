@@ -2,6 +2,52 @@
   "extends": "./tsconfig.base.json",
   "compileOnSave": false,
   "files": [],
-  "references": [],
+  "references": [
+    {
+      "path": "./apps/gateway"
+    },
+    {
+      "path": "./apps/iam"
+    },
+    {
+      "path": "./apps/chain-data"
+    },
+    {
+      "path": "./apps/pathfinder"
+    },
+    {
+      "path": "./apps/case-mgmt"
+    },
+    {
+      "path": "./apps/watchtower"
+    },
+    {
+      "path": "./apps/scribe"
+    },
+    {
+      "path": "./apps/realtime"
+    },
+    {
+      "path": "./apps/workspace-ui"
+    },
+    {
+      "path": "./libs/canonical-model"
+    },
+    {
+      "path": "./libs/event-contracts"
+    },
+    {
+      "path": "./libs/auth"
+    },
+    {
+      "path": "./libs/crypto"
+    },
+    {
+      "path": "./libs/chain-adapters"
+    },
+    {
+      "path": "./libs/graph-store"
+    }
+  ],
   "compilerOptions": {}
 }

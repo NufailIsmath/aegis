@@ -1,0 +1,63 @@
+# Dev-only infra for the Aegis platform. In a real closed-environment deployment,
+# these are self-hosted inside the government perimeter with no external egress -
+# see blockchain-forensics-platform-plan.md §7.
+
+services:
+  postgres:
+    image: apache/age:release_PG16_1.5.0
+    container_name: aegis-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: aegis
+      POSTGRES_PASSWORD: aegis_dev_password
+      POSTGRES_DB: aegis
+    ports:
+      # Host port 5433, not 5432 - avoids clashing with any Postgres already
+      # running on the host; the container's own port is untouched.
+      - '5433:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-age.sql:/docker-entrypoint-initdb.d/init-age.sql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U aegis -d aegis']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  nats:
+    image: nats:2.10-alpine
+    container_name: aegis-nats
+    restart: unless-stopped
+    command: ['-js', '-m', '8222']
+    ports:
+      - '4222:4222' # client
+      - '8222:8222' # monitoring
+
+  redis:
+    image: redis:7-alpine
+    container_name: aegis-redis
+    restart: unless-stopped
+    ports:
+      # Host port 6380, not 6379 - avoids clashing with any Redis already
+      # running on the host; the container's own port is untouched.
+      - '6380:6379'
+
+  minio:
+    image: minio/minio:latest
+    container_name: aegis-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: aegis
+      MINIO_ROOT_PASSWORD: aegis_dev_password
+    ports:
+      # Host ports shifted by +2 to avoid clashing with anything already
+      # bound to 9000/9001 on the host; the container's own ports are untouched.
+      - '9002:9000' # S3 API
+      - '9003:9001' # console
+    volumes:
+      - minio_data:/data
+
+volumes:
+  postgres_data:
+  minio_data:
