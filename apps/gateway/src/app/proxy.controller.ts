@@ -14,6 +14,7 @@ const ROUTE_MAP: Record<string, string> = {
   subgraph: 'PATHFINDER_URL',
   flags: 'WATCHTOWER_URL',
   dossier: 'SCRIBE_URL',
+  analyst: 'SCRIBE_URL',
 };
 
 const DEFAULT_URLS: Record<string, string> = {

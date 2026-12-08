@@ -52,6 +52,7 @@
     "libs/*"
   ],
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.129.0",
     "@nestjs/axios": "^4.0.1",
     "@nestjs/common": "^11.0.0",
     "@nestjs/config": "^4.0.4",

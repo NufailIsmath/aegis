@@ -9,5 +9,6 @@ import { DossierService } from './dossier.service.js';
   imports: [HttpModule],
   controllers: [DossierController],
   providers: [DossierService, CaseMgmtClient, PathfinderClient],
+  exports: [DossierService],
 })
 export class DossierModule {}

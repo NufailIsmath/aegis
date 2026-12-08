@@ -8,7 +8,9 @@ import { useRequireAuth } from '../../../lib/auth-context';
 import { getSocket } from '../../../lib/socket';
 import { GraphCanvas, type GraphCanvasHandle } from '../../../components/GraphCanvas';
 import { EntityPanel } from '../../../components/EntityPanel';
-import type { CaseDetail, GraphNode, Subgraph } from '../../../lib/types';
+import { DossierView } from '../../../components/DossierView';
+import { AnalystPanel } from '../../../components/AnalystPanel';
+import type { CaseDetail, Dossier, GraphNode, Subgraph } from '../../../lib/types';
 
 function nodeId(chainId: string, address: string): string {
   return `${chainId}:${address}`;
@@ -25,9 +27,16 @@ export default function CaseWorkspacePage() {
   const [seedChainId, setSeedChainId] = useState('eip155:1');
   const [maxHops, setMaxHops] = useState(2);
   const [tracing, setTracing] = useState(false);
-  const [dossier, setDossier] = useState<unknown | null>(null);
+  const [dossier, setDossier] = useState<Dossier | null>(null);
   const [generatingDossier, setGeneratingDossier] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Mounted on first open, then only hidden - keeps the conversation alive.
+  const [analystMounted, setAnalystMounted] = useState(false);
+  const [analystOpen, setAnalystOpen] = useState(false);
+  const openAnalyst = () => {
+    setAnalystMounted(true);
+    setAnalystOpen(true);
+  };
 
   const graphRef = useRef<GraphCanvasHandle>(null);
 
@@ -137,6 +146,8 @@ export default function CaseWorkspacePage() {
     setGeneratingDossier(true);
     try {
       setDossier(await api.generateDossier(caseId));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Dossier generation failed');
     } finally {
       setGeneratingDossier(false);
     }
@@ -165,9 +176,12 @@ export default function CaseWorkspacePage() {
           <strong style={{ fontSize: '0.95rem' }}>{caseDetail.title}</strong>
           <span className={`badge badge-${caseDetail.status}`}>{caseDetail.status}</span>
         </div>
-        <button className="primary" onClick={generateDossier} disabled={generatingDossier}>
-          {generatingDossier ? 'Generating…' : '📄 Generate dossier'}
-        </button>
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <button onClick={openAnalyst}>🧠 AI analyst</button>
+          <button className="primary" onClick={generateDossier} disabled={generatingDossier}>
+            {generatingDossier ? 'Generating…' : '📄 Generate dossier'}
+          </button>
+        </div>
       </header>
 
       <div
@@ -334,59 +348,18 @@ export default function CaseWorkspacePage() {
         </aside>
       </div>
 
-      {dossier != null && (
-        <div
-          role="dialog"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(15, 18, 24, 0.5)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 50,
+      {dossier && (
+        <DossierView
+          dossier={dossier}
+          onClose={() => setDossier(null)}
+          onAskAnalyst={() => {
+            setDossier(null);
+            openAnalyst();
           }}
-          onClick={() => setDossier(null)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="card"
-            style={{
-              width: 'min(760px, 90vw)',
-              maxHeight: '82vh',
-              display: 'flex',
-              flexDirection: 'column',
-              boxShadow: 'var(--shadow-lg)',
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                padding: '1rem 1.2rem',
-                borderBottom: '1px solid var(--border)',
-              }}
-            >
-              <strong style={{ fontSize: '0.95rem' }}>Case dossier</strong>
-              <button className="ghost" onClick={() => setDossier(null)}>
-                ✕
-              </button>
-            </div>
-            <pre
-              style={{
-                margin: 0,
-                overflow: 'auto',
-                background: 'var(--surface-alt)',
-                padding: '1.2rem',
-                fontSize: '0.75rem',
-                lineHeight: 1.6,
-              }}
-            >
-              {JSON.stringify(dossier, null, 2)}
-            </pre>
-          </div>
-        </div>
+        />
+      )}
+      {analystMounted && (
+        <AnalystPanel caseId={caseId} open={analystOpen} onClose={() => setAnalystOpen(false)} />
       )}
     </div>
   );

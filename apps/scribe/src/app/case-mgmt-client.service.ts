@@ -8,6 +8,8 @@ export interface CaseSubject {
   chainId: string;
   address: string;
   label?: string;
+  /** Decrypted by case-mgmt on read (plan §7). */
+  notes?: string;
 }
 
 export interface CaseDetail {

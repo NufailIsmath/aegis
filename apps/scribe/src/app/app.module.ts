@@ -4,6 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 import { HttpModule } from '@nestjs/axios';
 import { AuthModule, JwtAuthGuard, PermissionGuard, RolesGuard } from '@org/auth';
 import { AppController } from './app.controller.js';
+import { AnalystModule } from './analyst/analyst.module.js';
 import { DossierModule } from './dossier/dossier.module.js';
 
 @Module({
@@ -15,6 +16,7 @@ import { DossierModule } from './dossier/dossier.module.js';
       jwtExpiresIn: process.env['JWT_EXPIRES_IN'] ?? '1h',
     }),
     DossierModule,
+    AnalystModule,
   ],
   controllers: [AppController],
   providers: [

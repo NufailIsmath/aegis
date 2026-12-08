@@ -1,5 +1,14 @@
 import { getToken } from './auth-storage';
-import type { CaseDetail, CaseSummary, Subgraph } from './types';
+import type {
+  AnalystAnswer,
+  AnalystStatus,
+  CaseDetail,
+  CaseSummary,
+  ChatTurn,
+  Dossier,
+  PatternAssessment,
+  Subgraph,
+} from './types';
 
 const GATEWAY_URL = process.env['NEXT_PUBLIC_GATEWAY_URL'] ?? 'http://localhost:3000/api';
 
@@ -106,5 +115,19 @@ export const api = {
     }),
 
   generateDossier: (caseId: string) =>
-    request(`/dossier/${caseId}/generate`, { method: 'POST' }),
+    request<Dossier>(`/dossier/${caseId}/generate`, { method: 'POST' }),
+
+  analystStatus: () => request<AnalystStatus>('/analyst/status'),
+
+  askAnalyst: (caseId: string, messages: ChatTurn[], webResearch: boolean) =>
+    request<AnalystAnswer>(`/analyst/${caseId}/ask`, {
+      method: 'POST',
+      body: JSON.stringify({ messages, webResearch }),
+    }),
+
+  assessPatterns: (caseId: string, webResearch: boolean) =>
+    request<PatternAssessment>(`/analyst/${caseId}/patterns`, {
+      method: 'POST',
+      body: JSON.stringify({ webResearch }),
+    }),
 };

@@ -133,3 +133,81 @@ export interface EntityFlaggedEvent {
   evidenceRefs: string[];
   flaggedAt: string;
 }
+
+/** Mirrors scribe's CaseExport - the deterministic fact base a dossier is built from. */
+export interface CaseExport {
+  caseId: string;
+  title: string;
+  subjects: Array<{ chainId: string; address: string; label?: string }>;
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+  generatedAt: string;
+}
+
+export interface Dossier {
+  caseExport: CaseExport;
+  executiveSummary: string;
+  flowOfFundsNarrative: string;
+  entityProfiles: string;
+  riskAssessment: string;
+  recommendedNextSteps: string;
+  groundedByLLM: boolean;
+}
+
+export interface AnalystStatus {
+  enabled: boolean;
+  provider: string | null;
+  model: string | null;
+  externalEgress: boolean;
+  webResearchAvailable: boolean;
+}
+
+export interface ChatTurn {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface WebSource {
+  title: string;
+  url: string;
+}
+
+export interface CaseFactStats {
+  subjects: number;
+  addresses: number;
+  transfers: number;
+  flagged: number;
+}
+
+export interface AnalystAnswer {
+  answer: string;
+  sources: WebSource[];
+  webSearchCount: number;
+  model: string;
+  refused: boolean;
+  dataGaps: string[];
+  stats: CaseFactStats;
+}
+
+export type PatternVerdict = 'strong' | 'moderate' | 'weak' | 'not_observed' | 'insufficient_data';
+
+export interface PatternMatch {
+  typologyId: string;
+  name: string;
+  verdict: PatternVerdict;
+  confidence: number;
+  evidence: string[];
+  missingData: string[];
+  references: WebSource[];
+}
+
+export interface PatternAssessment {
+  overallSummary: string;
+  matches: PatternMatch[];
+  dataGaps: string[];
+  recommendedNextSteps: string[];
+  sources: WebSource[];
+  webSearchCount: number;
+  model: string;
+  stats: CaseFactStats;
+}

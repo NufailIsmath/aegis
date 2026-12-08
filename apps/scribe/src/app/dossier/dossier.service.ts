@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { GraphEdge, GraphNode, ValueTransferEdge } from '@org/canonical-model';
-import { CaseMgmtClient } from '../case-mgmt-client.service.js';
+import { CaseDetail, CaseMgmtClient } from '../case-mgmt-client.service.js';
 import { PathfinderClient } from '../pathfinder-client.service.js';
 
 export interface CaseExport {
@@ -36,7 +36,13 @@ export class DossierService {
     private readonly pathfinderClient: PathfinderClient,
   ) {}
 
-  async generate(caseId: string, bearerToken: string): Promise<Dossier> {
+  /** Loads the case and its persisted subgraph into the deterministic
+   * CaseExport fact base - shared by the dossier and the AI analyst so both
+   * reason over exactly the same facts. */
+  async loadCase(
+    caseId: string,
+    bearerToken: string,
+  ): Promise<{ investigationCase: CaseDetail; caseExport: CaseExport }> {
     const investigationCase = await this.caseMgmtClient.getCase(caseId, bearerToken);
     const nodeIds = investigationCase.subjects.map((s) => `${s.chainId}:${s.address}`);
     const subgraph = nodeIds.length
@@ -55,6 +61,12 @@ export class DossierService {
       edges: subgraph.edges,
       generatedAt: new Date().toISOString(),
     };
+
+    return { investigationCase, caseExport };
+  }
+
+  async generate(caseId: string, bearerToken: string): Promise<Dossier> {
+    const { caseExport } = await this.loadCase(caseId, bearerToken);
 
     return {
       caseExport,

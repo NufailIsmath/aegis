@@ -229,3 +229,583 @@ label {
   border-radius: 999px;
   border: 2px solid var(--bg);
 }
+
+/* Dossier report */
+.dossier-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 18, 24, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 16px;
+}
+
+.dossier-sheet {
+  width: min(960px, 100%);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-lg);
+}
+
+.dossier-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.8rem 1.2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.dossier-body {
+  overflow: auto;
+  padding: 1.75rem 2rem;
+}
+
+.dossier-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+
+.dossier-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+.dossier-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.dossier-stat {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 0.9rem;
+  background: var(--surface-alt);
+}
+
+.dossier-section {
+  margin-bottom: 1.5rem;
+}
+
+.dossier-section h3 {
+  font-size: 1rem;
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.dossier-section p {
+  margin: 0.4rem 0;
+}
+
+.dossier-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.dossier-table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-dim);
+  background: var(--surface-alt);
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.dossier-table td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.dossier-table code,
+.dossier-meta code {
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+}
+
+.dossier-empty {
+  color: var(--text-faint);
+  font-style: italic;
+}
+
+.dossier-footer {
+  margin-top: 1.5rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+.dossier-raw {
+  margin: 0.5rem 0 0;
+  overflow: auto;
+  max-height: 320px;
+  background: var(--surface-alt);
+  padding: 1rem;
+  font-size: 0.72rem;
+  line-height: 1.6;
+  border-radius: var(--radius-sm);
+}
+
+@media (max-width: 640px) {
+  .dossier-body {
+    padding: 1.25rem 1rem;
+  }
+
+  .dossier-table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+/* Print only the dossier: the modal is portalled to <body>, so every other
+ * top-level node is the workspace behind it. */
+@media print {
+  body > *:not(.dossier-backdrop) {
+    display: none !important;
+  }
+
+  html,
+  body {
+    height: auto;
+    background: white;
+  }
+
+  .dossier-backdrop {
+    position: static;
+    display: block;
+    background: none;
+    padding: 0;
+  }
+
+  .dossier-sheet {
+    width: 100%;
+    max-height: none;
+    border: none;
+    box-shadow: none;
+  }
+
+  .dossier-body {
+    overflow: visible;
+    padding: 0;
+  }
+
+  .dossier-table tr,
+  .dossier-stat {
+    break-inside: avoid;
+  }
+
+  .dossier-section h3 {
+    break-after: avoid;
+  }
+
+  .dossier-table a {
+    color: inherit;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* AI analyst drawer */
+.analyst-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(15, 18, 24, 0.25);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.analyst-backdrop[hidden] {
+  display: none;
+}
+
+.analyst-panel {
+  width: min(600px, 100vw);
+  height: 100%;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.analyst-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.analyst-model {
+  margin-left: 0.5rem;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+}
+
+.analyst-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.analyst-tabs button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-dim);
+}
+
+.analyst-tabs button.active {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.analyst-toggle {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.analyst-notice {
+  margin: 0.6rem 1rem 0;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.analyst-notice-error {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.analyst-thread {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.analyst-empty p {
+  color: var(--text-dim);
+  margin-top: 0;
+}
+
+.analyst-suggestions {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.analyst-suggestions button {
+  text-align: left;
+  font-weight: 400;
+  font-size: 0.82rem;
+}
+
+.analyst-msg {
+  border-radius: var(--radius);
+  padding: 0.7rem 0.9rem;
+  font-size: 0.85rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.analyst-msg p {
+  margin: 0.35rem 0;
+}
+
+.analyst-msg-user {
+  align-self: flex-end;
+  background: var(--accent);
+  color: white;
+  max-width: 85%;
+}
+
+.analyst-msg-user p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.analyst-msg-assistant {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.analyst-msg-error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: transparent;
+}
+
+.analyst-thinking {
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.analyst-meta {
+  margin-top: 0.4rem;
+  font-size: 0.72rem;
+  color: var(--text-faint);
+}
+
+.analyst-sources {
+  margin-top: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.75rem;
+}
+
+.analyst-sources-title {
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.analyst-sources ol {
+  margin: 0.25rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.analyst-gaps {
+  margin: 0 1rem;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+.analyst-gaps summary {
+  cursor: pointer;
+}
+
+.analyst-input {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.analyst-input textarea {
+  flex: 1;
+  resize: none;
+}
+
+.analyst-pattern-intro p {
+  margin-top: 0;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+.analyst-assessment {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.analyst-assessment h4 {
+  font-size: 0.9rem;
+  margin-bottom: 0.3rem;
+}
+
+.analyst-assessment p {
+  margin: 0.3rem 0;
+}
+
+.analyst-assessment ul,
+.analyst-assessment ol {
+  margin: 0.2rem 0;
+  padding-left: 1.2rem;
+}
+
+.analyst-rest summary {
+  cursor: pointer;
+  color: var(--text-dim);
+  margin-bottom: 0.5rem;
+}
+
+.analyst-rest .pattern-card {
+  margin-bottom: 0.5rem;
+}
+
+.pattern-card {
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 0.85rem;
+  background: var(--surface);
+}
+
+.pattern-strong {
+  border-left-color: var(--danger);
+}
+
+.pattern-moderate {
+  border-left-color: var(--warning);
+}
+
+.pattern-weak {
+  border-left-color: var(--accent);
+}
+
+.pattern-not_observed,
+.pattern-insufficient_data {
+  border-left-color: var(--border-strong);
+}
+
+.pattern-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.pattern-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.pattern-badge-strong {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.pattern-badge-moderate {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.pattern-badge-weak {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.pattern-label {
+  margin-top: 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-faint);
+}
+
+.pattern-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.8rem;
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+}
+
+.pattern-ask {
+  margin-top: 0.4rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.78rem;
+  color: var(--accent);
+}
+
+/* Rendered Markdown (analyst answers) */
+.md h3,
+.md h4,
+.md h5,
+.md h6 {
+  font-size: 0.9rem;
+  margin: 0.8rem 0 0.3rem;
+}
+
+.md > :first-child {
+  margin-top: 0;
+}
+
+.md ul,
+.md ol {
+  margin: 0.3rem 0;
+  padding-left: 1.25rem;
+}
+
+.md li {
+  margin: 0.15rem 0;
+}
+
+.md code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 0.25rem;
+  word-break: break-all;
+}
+
+.md pre {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem;
+  overflow-x: auto;
+}
+
+.md-table-wrap {
+  overflow-x: auto;
+  margin: 0.4rem 0;
+}
+
+.md table {
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.md th,
+.md td {
+  border: 1px solid var(--border);
+  padding: 0.3rem 0.5rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.md th {
+  background: var(--surface);
+}
+
+@media (max-width: 640px) {
+  .analyst-msg-user {
+    max-width: 100%;
+  }
+}
